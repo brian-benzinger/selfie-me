@@ -37,12 +37,15 @@ jobs:
         run: ./gradlew lint --stacktrace
 
       - name: Upload debug APK
-        if: success()
+        # Only store the APK from main. PR/branch builds were accumulating under
+        # the default 90-day retention and filled the account's Actions storage.
+        if: success() && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: ignore
+          retention-days: 5
 
       - name: Upload coverage report
         if: always()
